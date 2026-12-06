@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Livre blanc de l'Exploration du Nautilus : genèse, architecture technique, données, IA locale (Mistral 7B) et design du projet, par Émilie Clain — WebOara.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&family=Raleway:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <!-- Tarteaucitron.js — gestion du consentement cookies -->
+<script src="https://cdn.jsdelivr.net/npm/tarteaucitronjs@1.17.0/tarteaucitron.js"></script>
+<script>
+  tarteaucitron.init({
+    "privacyUrl": "index_CGU5.html",
+    "bodyPosition": "bottom",
+    "hashtag": "#tarteaucitron",
+    "cookieName": "tarteaucitron",
+    "orientation": "bottom",
+    "groupServices": false,
+    "showAlertSmall": false,
+    "cookieslist": false,
+    "showIcon": false,
+    "iconPosition": "BottomRight",
+    "adblocker": false,
+    "DenyAllCta": true,
+    "AcceptAllCta": true,
+    "highPrivacy": true,
+    "handleBrowserDNTRequest": false,
+    "removeCredit": false,
+    "moreInfoLink": true,
+    "useExternalCss": false,
+    "useExternalJs": false,
+    "mandatory": false,
+    "mandatoryCta": true
+  });
+  tarteaucitron.user.gtagUa = 'G-MV7FBW15L8';
+  (tarteaucitron.job = tarteaucitron.job || []).push('gtag');
+</script>
+    <title>Livre blanc — Exploration du Nautilus</title>
+    <link rel="icon" type="image/png" href="img/kraken.png">
+    <style>
+      /* style.css bloque le défilement (overflow: hidden sur body) :
+         le contenu de cette page défile donc dans son propre cadre */
+      .lb-wrapper {
+        position: relative;
+        z-index: 50;
+        max-width: 1100px;
+        height: calc(100vh - 190px); /* hauteur écran - titre - footer */
+        margin: 0 auto;
+        padding: 0 1rem 2rem;
+        overflow-y: auto;
+        overflow-x: hidden;
+        color: #d5edf5; /* le texte était noir par défaut sur fond noir */
+        font-family: 'Raleway', sans-serif;
+        scrollbar-width: thin;
+        scrollbar-color: #27c39f rgba(255, 255, 255, 0.08);
+      }
+      .lb-intro {
+        text-align: center;
+        line-height: 1.6;
+        margin: 0 auto 1.5rem;
+        max-width: 750px;
+      }
+      .lb-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        justify-content: center;
+        margin-bottom: 1.5rem;
+      }
+      .lb-link {
+        font-family: 'Michroma', sans-serif;
+        font-size: 0.8rem;
+        letter-spacing: 1px;
+        color: #27c39f;
+        border: 1px solid #27c39f;
+        border-radius: 4px;
+        padding: 0.7rem 1.4rem;
+        text-decoration: none;
+        background: rgba(0, 0, 0, 0.5);
+        transition: background 300ms, color 300ms, transform 300ms;
+      }
+      .lb-link:hover,
+      .lb-link:focus-visible {
+        background: #27c39f;
+        color: #0b1622;
+        text-shadow: none;
+        transform: scale(1.05);
+      }
+      .lb-viewer {
+        display: block;
+        width: 100%;
+        height: 65vh;
+        border: 1px solid #27c39f;
+        border-radius: 6px;
+        background: #0b1622;
+      }
+      .lb-mobile-note {
+        display: none;
+        text-align: center;
+        font-style: italic;
+      }
+      .hud-actions {
+        display: flex;
+        justify-content: center;
+        margin: 2.5rem 0 1rem;
+      }
+      /* Sur mobile, l'aperçu intégré fonctionne mal : on l'enlève et on oriente vers le plein écran */
+      @media (max-width: 768px) {
+        .lb-wrapper { height: calc(100vh - 150px); }
+        .lb-viewer { display: none; }
+        .lb-mobile-note { display: block; }
+      }
+    </style>
+</head>
+<body>
+    <h1>Livre blanc</h1>
+
+    <main class="lb-wrapper">
+      <p class="lb-intro">
+        Genèse du projet, architecture technique, données extraites du roman,
+        intelligence artificielle locale et design : tout le making-of de
+        l'Exploration du Nautilus, en 60 pages.
+      </p>
+
+      <div class="lb-actions">
+        <a class="lb-link" href="Livre_blanc_exploration_du_Nautilus-EC.pdf" target="_blank" rel="noopener">
+          📖 Lire en plein écran
+        </a>
+        <a class="lb-link" href="Livre_blanc_exploration_du_Nautilus-EC.pdf" download>
+          ⬇️ Télécharger le PDF (7,5 Mo)
+        </a>
+      </div>
+
+      <iframe
+        class="lb-viewer"
+        src="Livre_blanc_exploration_du_Nautilus-EC.pdf#view=FitH"
+        title="Livre blanc — Exploration du Nautilus (PDF)"
+       >
+      </iframe>
+
+      <p class="lb-mobile-note">
+        Sur mobile, appuie sur « Lire en plein écran » pour ouvrir le livre blanc.
+      </p>
+
+      <div class="hud-actions">
+        <a href="index.html">
+        <button>
+          MENU
+          <div id="clip">
+            <div id="leftTop" class="corner"></div>
+            <div id="rightBottom" class="corner"></div>
+            <div id="rightTop" class="corner"></div>
+            <div id="leftBottom" class="corner"></div>
+          </div>
+          <span id="rightArrow" class="arrow"></span>
+          <span id="leftArrow" class="arrow"></span>
+        </button>
+        </a>
+      </div>
+    </main>
+
+    <footer class="site-footer fixed-footer">
+        <p>&copy; WebOara 2026 • 🩵
+          <a href="index.html">Accueil</a>
+          <a href="index_CGU5.html">CGU</a>
+          <a href="https://weboara.com/" target="_blank">Contact</a>
+          <a href="https://www.societejulesverne.org/" target="_blank">Société Jules Verne</a>
+          <a href="index_md.html">Mode d'emploi</a>
+          <a href="#" onclick="tarteaucitron.userInterface.openPanel(); return false;"> Cookies</a>
+        </p>
+      </footer>
+    <script src="script.js" defer></script>
+  </body>
+</html>
